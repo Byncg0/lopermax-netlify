@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lopermax AI</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 12px; background: #111; color: #fff; }
+    #box { height: 65vh; overflow-y: auto; border: 1px solid #333; padding: 12px; margin-bottom: 10px; border-radius: 8px; background: #1a1a1a; }
+    .u { color: #4da6ff; margin: 10px 0; }
+    .b { color: #7dff9b; margin: 10px 0; white-space: pre-wrap; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 12px; border-radius: 6px; border: 1px solid #444; background: #222; color: #fff; font-size: 16px; }
+    button { padding: 12px 18px; border: none; border-radius: 6px; background: #4da6ff; color: #000; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Lopermax AI</h2>
+  <div id="box"></div>
+  <form id="f">
+    <input id="m" placeholder="Ask Lopermax..." autocomplete="off" required />
+    <button type="submit">Send</button>
+  </form>
+
+  <script>
+    const box = document.getElementById("box");
+    const form = document.getElementById("f");
+    const input = document.getElementById("m");
+    const history = [];
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+
+      box.innerHTML += `<div class="u"><b>You:</b> ${text}</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      try {
+        const res = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ history, message: text }),
+        });
+        const data = await res.json();
+
+        box.innerHTML += `<div class="b"><b>Lopermax:</b> ${data.reply}</div>`;
+        history.push({ role: "user", parts: [{ text }] });
+        history.push({ role: "model", parts: [{ text: data.reply }] });
+      } catch (err) {
+        box.innerHTML += `<div class="b"><b>Error:</b> Could not reach Lopermax.</div>`;
+      }
+      box.scrollTop = box.scrollHeight;
+    };
+  </script>
+</body>
+</html>
