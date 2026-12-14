@@ -7,10 +7,17 @@ export default async (req) => {
 
   try {
     const { history, message } = await req.json();
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+    // Force direct connection to Google's Gemini API using your key
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      httpOptions: {
+        baseUrl: "https://generativelanguage.googleapis.com",
+      },
+    });
 
     const chat = ai.chats.create({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       history: history || [],
       config: {
         systemInstruction:
