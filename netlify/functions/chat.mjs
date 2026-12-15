@@ -9,8 +9,15 @@ export default async (req) => {
   }
 
   try {
+    if (!process.env.GEMINI_API_KEY) {
+      return new Response(
+        JSON.stringify({ error: "GEMINI_API_KEY is missing in Netlify Environment Variables" }),
+        { status: 500, headers: { "Content-Type": "application/json" } }
+      );
+    }
+
     const body = await req.json();
-    const { mode, prompt, width = "768", height = "768", model = "flux" } = body;
+    const { mode, prompt, aspectRatio = "1:1" } = body;
 
     if (!prompt || !prompt.trim()) {
       return new Response(JSON.stringify({ error: "Prompt is required" }), {
@@ -19,55 +26,39 @@ export default async (req) => {
       });
     }
 
-    // --- MODE 1: IMAGE GENERATION ---
-    if (mode === "image") {
-      const pKey = process.env.POLLINATIONS_API_KEY;
-      const seed = Math.floor(Math.random() * 1000000);
-      const imgHost = "gen.pollinations.ai";
-      const imgUrl =
-        "https://" +
-        imgHost +
-        "/image/" +
-        encodeURIComponent(prompt.trim()) +
-        "?width=" + width +
-        "&height=" + height +
-        "&model=" + model +
-        "&seed=" + seed +
-        "&nologo=true";
-
-      const headers = {};
-      if (pKey) {
-        headers["Authorization"] = "Bearer " + pKey;
-      }
-
-      const imgRes = await fetch(imgUrl, { headers });
-      if (!imgRes.ok) {
-        throw new Error("Image server returned " + imgRes.status);
-      }
-
-      const arrayBuffer = await imgRes.arrayBuffer();
-      const base64 = Buffer.from(arrayBuffer).toString("base64");
-      const mimeType = imgRes.headers.get("content-type") || "image/png";
-
-      return new Response(
-        JSON.stringify({ image: `data:${mimeType};base64,${base64}` }),
-        { status: 200, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // --- MODE 2: GEMINI TEXT CHAT (@google/genai SDK) ---
-    if (!process.env.GEMINI_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: "GEMINI_API_KEY is missing in Netlify Environment Variables" }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
-      );
-    }
-
-    // Automatically reads GEMINI_API_KEY from process.env
     const ai = new GoogleGenAI();
 
+    // --- MODE 1: IMAGE GENERATION (Nano Banana 3 via @google/genai) ---
+    if (mode === "image") {
+      const response = await ai.models.generateContent({
+        model: "gemini-nano-banana-3",
+        contents: prompt.trim(),
+        config: {
+          responseModalities: ["Image"],
+          imageConfig: {
+            aspectRatio: aspectRatio // Supports "1:1", "16:9", "9:16"
+          }
+        }
+      });
+
+      const parts = response.candidates?.[0]?.content?.parts || [];
+      for (const part of parts) {
+        if (part.inlineData) {
+          const mimeType = part.inlineData.mimeType || "image/png";
+          const dataUrl = `data:${mimeType};base64,${part.inlineData.data}`;
+          return new Response(JSON.stringify({ image: dataUrl }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" }
+          });
+        }
+      }
+
+      throw new Error("No image data returned by Gemini.");
+    }
+
+    // --- MODE 2: TEXT CHAT (@google/genai) ---
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: prompt.trim()
     });
 
