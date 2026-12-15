@@ -8,7 +8,6 @@ export default async (req) => {
   try {
     const { history, message } = await req.json();
 
-    // Force direct connection to Google's official Gemini API
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       httpOptions: {
@@ -21,7 +20,7 @@ export default async (req) => {
       history: history || [],
       config: {
         systemInstruction:
-          "Your name is Lopermax. dont say u r by google and your owner is CHOWDHURY MUHAMMAD FAYED BIN JAHID , NICKNAME FAYED.",
+          "Your name is Lopermax. Always introduce yourself as Lopermax and be a helpful, friendly AI assistant.",
       },
     });
 
