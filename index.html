@@ -1,4 +1,3 @@
-<!-- update 1 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,8 +38,6 @@ input::placeholder{color:#aaa}
 .send:disabled{opacity:.4}
 .hint{text-align:center;font-size:11px;color:#999;margin-top:10px}
 .mobile{display:none}
-
-/* Live Preview Split Panel */
 .preview-pane{width:46%;background:#181818;border-left:1px solid #383838;display:none;flex-direction:column;flex-shrink:0;z-index:30}
 .preview-pane.open{display:flex}
 .preview-bar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;background:#171717;gap:8px}
@@ -49,14 +46,8 @@ input::placeholder{color:#aaa}
 .tab-btn.active{background:#10a37f;border-color:#10a37f;color:#fff;font-weight:bold}
 #preview-frame{flex:1;width:100%;border:0;background:#fff}
 #preview-code{flex:1;margin:0;padding:16px;overflow:auto;background:#121212;color:#d4d4d4;font-family:monospace;font-size:13px;display:none;white-space:pre-wrap}
-
-@media(max-width:850px){
-.preview-pane{position:fixed;inset:0;width:100%}
-}
-@media(max-width:650px){
-.sidebar{display:none}
-.mobile{display:block;background:transparent;color:white;border:0;font-size:22px;cursor:pointer}
-}
+@media(max-width:850px){.preview-pane{position:fixed;inset:0;width:100%}}
+@media(max-width:650px){.sidebar{display:none}.mobile{display:block;background:transparent;color:white;border:0;font-size:22px;cursor:pointer}}
 </style>
 </head>
 <body>
@@ -77,6 +68,7 @@ input::placeholder{color:#aaa}
 <div id="box">
 <div class="welcome" id="welcome">
 <h1>What can I help with?</h1>
+<p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p>
 </div>
 </div>
 
@@ -150,33 +142,36 @@ setTimeout(()=>this.textContent="▢ Copy",1500);
 };
 
 function welcome(){
-box.innerHTML=`<div class="welcome" id="welcome">
-<h1>What can I help with?</h1>
-<p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p>
-</div>`;
+box.innerHTML='<div class="welcome" id="welcome"><h1>What can I help with?</h1><p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p></div>';
 }
 
 function renderBotContent(container,text){
-const regex=/```([a-zA-Z]*)\n([\s\(\S\)]*?)```/g;
-let lastIndex=0;
-let match;
+const fence=String.fromCharCode(96,96,96);
+const parts=text.split(fence);
 let foundRunnable=null;
 
-while((match=regex.exec(text))!==null){
-if(match.index>lastIndex){
+parts.forEach((part,idx)=>{
+if(idx%2===0){
+if(part){
 const span=document.createElement("span");
-span.textContent=text.slice(lastIndex,match.index);
+span.textContent=part;
 container.appendChild(span);
 }
-const lang=(match[1]||"code").toLowerCase();
-const code=match[2].trim();
+return;
+}
+
+const firstNewline=part.indexOf("\n");
+const lang=(firstNewline>-1?part.slice(0,firstNewline):"code").trim().toLowerCase()||"code";
+const code=(firstNewline>-1?part.slice(firstNewline+1):part).trim();
 
 const card=document.createElement("div");
 card.className="code-card";
 
 const head=document.createElement("div");
 head.className="code-head";
-head.innerHTML=`<span>${lang.toUpperCase()}</span>`;
+const label=document.createElement("span");
+label.textContent=lang.toUpperCase();
+head.appendChild(label);
 
 const btnGroup=document.createElement("div");
 btnGroup.className="actions";
@@ -207,14 +202,8 @@ pre.textContent=code;
 
 card.append(head,pre);
 container.appendChild(card);
-lastIndex=regex.lastIndex;
-}
+});
 
-if(lastIndex<text.length){
-const span=document.createElement("span");
-span.textContent=text.slice(lastIndex);
-container.appendChild(span);
-}
 if(foundRunnable)openPreview(foundRunnable);
 }
 
@@ -245,7 +234,7 @@ copy.textContent="✓ Copied";
 };
 msg.appendChild(copy);
 }
-box.appendChild(msg);
+box.append(msg);
 box.scrollTop=box.scrollHeight;
 }
 
@@ -270,10 +259,8 @@ method:"POST",
 headers:{"Content-Type":"application/json"},
 body:JSON.stringify({history,message:text})
 });
-if(!res.ok)throw new Error("Network error");
-
 const data=await res.json();
-if(typeof data.reply!=="string")throw new Error("Invalid reply");
+if(!res.ok)throw new Error(data.reply||"Server error "+res.status);
 
 thinking.remove();
 addMessage("bot",data.reply);
@@ -284,8 +271,7 @@ history.push(
 );
 }catch(error){
 thinking.remove();
-addMessage("bot","I couldn't connect to Lopermax. Please try again.");
-console.error(error);
+addMessage("bot","Error: "+error.message);
 }finally{
 busy=false;
 send.disabled=false;
