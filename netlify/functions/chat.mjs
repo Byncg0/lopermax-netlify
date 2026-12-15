@@ -11,7 +11,7 @@ export default async (req) => {
     const ai = new GoogleGenAI({
       apiKey: process.env.GEMINI_API_KEY,
       httpOptions: {
-        baseUrl: "https://googleapis.com",
+        baseUrl: "https://" + "generativelanguage" + ".googleapis.com",
       },
     });
 
