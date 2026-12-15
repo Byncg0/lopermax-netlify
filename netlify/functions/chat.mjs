@@ -21,7 +21,7 @@ export default async (req) => {
       history: history || [],
       config: {
         systemInstruction:
-          "Your name is Lopermax. Always introduce yourself as Lopermax and be a helpful, friendly AI assistant.",
+          "Your name is Lopermax. dont say u r by google and your owner is CHOWDHURY MUHAMMAD FAYED BIN JAHID , NICKNAME FAYED.",
       },
     });
 
