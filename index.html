@@ -6,7 +6,7 @@
   <title>Lopermax AI</title>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #0f172a;
       --panel: #1e293b;
       --border: #334155;
       --text: #f8fafc;
@@ -14,6 +14,7 @@
       --accent: #3b82f6;
       --accent-hover: #2563eb;
       --user-msg: #2563eb;
+      --ai-msg: #1e293b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,81 +26,52 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      overflow: hidden;
     }
 
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 14px 22px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
     }
 
     .brand {
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-tabs {
       display: flex;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      gap: 4px;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
     }
 
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 8px 18px;
-      border-radius: 7px;
-      font-weight: 600;
-      font-size: 0.92rem;
-      cursor: pointer;
+    .badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.4);
     }
 
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .section {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .section.active {
-      display: flex;
-    }
-
-    /* SECTION 1: CHAT */
     #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 20px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-width: 900px;
+      max-width: 860px;
       width: 100%;
       margin: 0 auto;
     }
 
     .message {
       max-width: 82%;
-      padding: 13px 17px;
+      padding: 12px 16px;
       border-radius: 14px;
-      line-height: 1.55;
-      font-size: 0.98rem;
+      line-height: 1.5;
+      font-size: 0.96rem;
       white-space: pre-wrap;
       word-wrap: break-word;
     }
@@ -112,223 +84,132 @@
     }
 
     .ai-message {
-      background: var(--panel);
+      background: var(--ai-msg);
       border: 1px solid var(--border);
       align-self: flex-start;
       border-bottom-left-radius: 4px;
     }
 
-    .chat-input-wrapper {
+    .gen-img {
+      max-width: 100%;
+      width: 380px;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid var(--border);
+    }
+
+    .dl-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .dl-link:hover { text-decoration: underline; }
+
+    .input-wrapper {
       background: var(--panel);
       border-top: 1px solid var(--border);
-      padding: 14px 18px;
+      padding: 12px 16px;
     }
 
-    .chat-input-bar {
-      max-width: 900px;
+    .input-bar {
+      max-width: 860px;
       margin: 0 auto;
       display: flex;
-      gap: 10px;
+      gap: 8px;
+      align-items: center;
     }
 
-    #chat-input {
-      flex: 1;
+    .mode-btn {
       background: var(--bg);
       border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 15px;
+      color: var(--muted);
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.98rem;
-      outline: none;
-    }
-
-    #chat-input:focus { border-color: var(--accent); }
-
-    .primary-btn {
-      background: var(--accent);
-      color: white;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-weight: 600;
       cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
       white-space: nowrap;
-      font-size: 0.95rem;
+      transition: all 0.15s;
     }
 
-    .primary-btn:hover { background: var(--accent-hover); }
-    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mode-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--accent);
+      color: #60a5fa;
+    }
 
-    /* SECTION 2: IMAGE STUDIO */
-    .studio-wrapper {
+    #user-input {
       flex: 1;
-      overflow-y: auto;
-      padding: 24px 20px;
-      max-width: 1040px;
-      width: 100%;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .studio-controls {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .studio-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    #img-prompt {
-      flex: 1;
-      min-width: 240px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 15px;
-      border-radius: 10px;
-      font-size: 0.98rem;
-      outline: none;
-    }
-
-    #img-prompt:focus { border-color: var(--accent); }
-
-    select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       padding: 11px 14px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    #user-input:focus { border-color: var(--accent); }
+
+    #send-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    #img-status {
-      font-size: 0.92rem;
-      color: var(--muted);
-    }
-
-    #gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 18px;
-    }
-
-    .img-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .img-card img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      display: block;
-      background: #070b14;
-    }
-
-    .img-card-body {
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .img-card-prompt {
-      font-size: 0.88rem;
-      color: var(--muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .dl-btn {
-      display: inline-block;
-      text-align: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #60a5fa;
-      text-decoration: none;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
-
-    .dl-btn:hover { background: var(--border); }
+    #send-btn:hover { background: var(--accent-hover); }
+    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">Lopermax AI</div>
-
-    <div class="nav-tabs">
-      <button id="tab-chat" class="tab-btn active" onclick="switchSection('chat')">AI Chat</button>
-      <button id="tab-image" class="tab-btn" onclick="switchSection('image')">Image Studio</button>
+    <div class="brand">
+      <span>Lopermax AI</span>
+      <span class="badge">Chat + Image</span>
     </div>
   </header>
 
-  <!-- SECTION 1: AI CHAT -->
-  <section id="section-chat" class="section active">
-    <div id="chat-container">
-      <div class="message ai-message">Welcome to <strong>Lopermax AI</strong>! Ask me anything here, or switch to <strong>Image Studio</strong> at the top to generate images.</div>
-    </div>
+  <div id="chat-container">
+    <div class="message ai-message">Welcome to <strong>Lopermax AI</strong>! Ask me anything, or click <strong>🎨 Image: OFF</strong> (or type <code>/image your prompt</code>) to generate an image.</div>
+  </div>
 
-    <div class="chat-input-wrapper">
-      <div class="chat-input-bar">
-        <input type="text" id="chat-input" placeholder="Message Lopermax AI..." onkeydown="if(event.key==='Enter') sendChat()" />
-        <button id="chat-send-btn" class="primary-btn" onclick="sendChat()">Send</button>
-      </div>
+  <div class="input-wrapper">
+    <div class="input-bar">
+      <button id="mode-btn" class="mode-btn" onclick="toggleImageMode()" title="Toggle Image Generation Mode">🎨 Image: OFF</button>
+      <input type="text" id="user-input" placeholder="Message Lopermax AI or type /image..." onkeydown="if(event.key==='Enter') handleSend()" />
+      <button id="send-btn" onclick="handleSend()">Send</button>
     </div>
-  </section>
-
-  <!-- SECTION 2: IMAGE STUDIO -->
-  <section id="section-image" class="section">
-    <div class="studio-wrapper">
-      <div class="studio-controls">
-        <div class="studio-row">
-          <input type="text" id="img-prompt" placeholder="Describe the image you want to create..." onkeydown="if(event.key==='Enter') generateStudioImage()" />
-          <button id="img-gen-btn" class="primary-btn" onclick="generateStudioImage()">Generate</button>
-        </div>
-        <div class="studio-row">
-          <select id="img-ratio" title="Aspect Ratio">
-            <option value="1:1">Square (1:1)</option>
-            <option value="16:9">Landscape (16:9)</option>
-            <option value="9:16">Portrait (9:16)</option>
-          </select>
-        </div>
-        <div id="img-status">Enter a prompt above and click Generate.</div>
-      </div>
-
-      <div id="gallery-grid"></div>
-    </div>
-  </section>
+  </div>
 
   <script>
-    function switchSection(sectionName) {
-      document.getElementById("tab-chat").classList.toggle("active", sectionName === "chat");
-      document.getElementById("tab-image").classList.toggle("active", sectionName === "image");
+    let isImageMode = false;
 
-      document.getElementById("section-chat").classList.toggle("active", sectionName === "chat");
-      document.getElementById("section-image").classList.toggle("active", sectionName === "image");
+    function toggleImageMode() {
+      isImageMode = !isImageMode;
+      const btn = document.getElementById("mode-btn");
+      const input = document.getElementById("user-input");
+      if (isImageMode) {
+        btn.classList.add("active");
+        btn.textContent = "🎨 Image: ON";
+        input.placeholder = "Describe the image you want to generate...";
+      } else {
+        btn.classList.remove("active");
+        btn.textContent = "🎨 Image: OFF";
+        input.placeholder = "Message Lopermax AI or type /image...";
+      }
+      input.focus();
     }
 
-    /* --- SECTION 1: GEMINI CHAT (VIA NETLIFY FUNCTION) --- */
-    function appendChatMessage(htmlContent, sender) {
+    function appendMessage(htmlContent, sender) {
       const chat = document.getElementById("chat-container");
       const div = document.createElement("div");
       div.className = "message " + sender + "-message";
@@ -338,16 +219,61 @@
       return div;
     }
 
-    async function sendChat() {
-      const input = document.getElementById("chat-input");
-      const btn = document.getElementById("chat-send-btn");
+    async function handleSend() {
+      const input = document.getElementById("user-input");
+      const sendBtn = document.getElementById("send-btn");
       const text = input.value.trim();
       if (!text) return;
 
       input.value = "";
-      btn.disabled = true;
-      appendChatMessage(escapeHtml(text), "user");
-      const msgDiv = appendChatMessage("Thinking...", "ai");
+      sendBtn.disabled = true;
+      appendMessage(escapeHtml(text), "user");
+
+      const startsWithSlashImage = text.toLowerCase().startsWith("/image ");
+
+      if (isImageMode || startsWithSlashImage) {
+        const prompt = startsWithSlashImage ? text.replace(/^\/image\s+/i, "").trim() : text;
+        await generateLopermaxImage(prompt);
+      } else {
+        await sendGeminiChat(text);
+      }
+
+      sendBtn.disabled = false;
+      input.focus();
+    }
+
+    async function generateLopermaxImage(prompt) {
+      const msgDiv = appendMessage("🎨 Generating image for: <em>" + escapeHtml(prompt) + "</em>...", "ai");
+
+      try {
+        const response = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: "image",
+            prompt: prompt
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || "Image generation failed");
+        }
+
+        msgDiv.innerHTML =
+          "<div><strong>Prompt:</strong> " + escapeHtml(prompt) + "</div>" +
+          '<img class="gen-img" src="' + data.image + '" alt="' + escapeHtml(prompt) + '" />' +
+          '<a class="dl-link" href="' + data.image + '" download="lopermax-' + Date.now() + '.png">⬇️ Download PNG</a>';
+      } catch (err) {
+        msgDiv.innerHTML = '<span style="color:#f87171;">⚠️ Image error: ' + escapeHtml(err.message) + "</span>";
+      }
+
+      const chat = document.getElementById("chat-container");
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function sendGeminiChat(prompt) {
+      const msgDiv = appendMessage("Thinking...", "ai");
 
       try {
         const response = await fetch("/.netlify/functions/chat", {
@@ -355,7 +281,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             mode: "chat",
-            prompt: text
+            prompt: prompt
           })
         });
 
@@ -366,69 +292,13 @@
 
         msgDiv.innerHTML = formatBasicMarkdown(data.reply || "No response received.");
       } catch (err) {
-        msgDiv.innerHTML = '<span style="color:#f87171;">Error: ' + escapeHtml(err.message) + "</span>";
+        msgDiv.innerHTML = '<span style="color:#f87171;">⚠️ Chat error: ' + escapeHtml(err.message) + "</span>";
       }
 
-      btn.disabled = false;
-      input.focus();
       const chat = document.getElementById("chat-container");
       chat.scrollTop = chat.scrollHeight;
     }
 
-    /* --- SECTION 2: IMAGE STUDIO (VIA NETLIFY FUNCTION) --- */
-    async function generateStudioImage() {
-      const promptInput = document.getElementById("img-prompt");
-      const genBtn = document.getElementById("img-gen-btn");
-      const status = document.getElementById("img-status");
-      const prompt = promptInput.value.trim();
-      if (!prompt) return;
-
-      const aspectRatio = document.getElementById("img-ratio").value;
-
-      genBtn.disabled = true;
-      status.textContent = 'Generating "' + prompt + '"...';
-
-      try {
-        const response = await fetch("/.netlify/functions/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: "image",
-            prompt: prompt,
-            aspectRatio: aspectRatio
-          })
-        });
-
-        const data = await response.json();
-        if (!response.ok) {
-          throw new Error(data.error || "Image generation failed");
-        }
-
-        addImageToGallery(data.image, prompt);
-        status.textContent = "Image generated!";
-        promptInput.value = "";
-      } catch (err) {
-        status.textContent = "Generation failed: " + err.message;
-      }
-
-      genBtn.disabled = false;
-      promptInput.focus();
-    }
-
-    function addImageToGallery(imgUrl, prompt) {
-      const grid = document.getElementById("gallery-grid");
-      const card = document.createElement("div");
-      card.className = "img-card";
-      card.innerHTML =
-        '<img src="' + imgUrl + '" alt="' + escapeHtml(prompt) + '" />' +
-        '<div class="img-card-body">' +
-          '<div class="img-card-prompt" title="' + escapeHtml(prompt) + '">' + escapeHtml(prompt) + "</div>" +
-          '<a class="dl-btn" href="' + imgUrl + '" download="lopermax-' + Date.now() + '.png">Download PNG</a>' +
-        "</div>";
-      grid.prepend(card);
-    }
-
-    /* --- HELPERS --- */
     function escapeHtml(str) {
       return str
         .replace(/&/g, "&amp;")
