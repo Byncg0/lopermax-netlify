@@ -1,313 +1,580 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lopermax AI</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#212121;color:#ececec;font-family:Arial,sans-serif;height:100dvh;display:flex;overflow:hidden}
-.sidebar{width:260px;background:#171717;padding:15px;display:flex;flex-direction:column;flex-shrink:0}
-.new{background:#252525;border:1px solid #444;color:white;padding:13px;border-radius:9px;text-align:left;cursor:pointer;font-size:14px}
-.brand{font-size:19px;font-weight:bold;margin:22px 5px}
-.side-bottom{margin-top:auto;color:#aaa;font-size:12px;padding:12px}
-.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
-header{height:60px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid #333;font-weight:bold;gap:12px}
-#box{flex:1;overflow-y:auto;padding:25px 18px 160px}
-.welcome{text-align:center;margin:18vh auto 0}
-.welcome h1{font-size:28px;font-weight:500}
-.welcome p{color:#999;font-size:14px}
-.message{max-width:760px;margin:25px auto;display:flex;flex-direction:column;gap:9px}
-.user{align-items:flex-end}
-.bot{align-items:flex-start}
-.bubble{padding:12px 17px;border-radius:18px;line-height:1.65;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
-.user .bubble{background:#303030;border-radius:18px}
-.bot .bubble{background:transparent;padding-left:0;width:100%}
-.name{font-size:11px;color:#999}
-.actions{display:flex;gap:8px;align-items:center}
-.copy,.prev-open-btn{background:#2a2a2a;border:1px solid #444;color:#ddd;cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px}
-.prev-open-btn{background:#10a37f;border-color:#10a37f;color:#fff;font-weight:bold}
-.code-card{background:#141414;border:1px solid #383838;border-radius:10px;margin:10px 0;overflow:hidden}
-.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1d1d1d;border-bottom:1px solid #333;font-size:12px;color:#aaa}
-.code-body{padding:12px;overflow-x:auto;font-family:monospace;font-size:13px;color:#e6e6e6;margin:0}
-.bottom{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 14px;background:linear-gradient(transparent,#212121 22%)}
-.wrap{max-width:760px;margin:auto;background:#303030;border:1px solid #444;border-radius:25px;padding:9px 12px;display:flex;align-items:flex-end;gap:10px}
-input{background:transparent;border:0;outline:0;color:white;font-size:15px;flex:1;padding:10px;min-width:0}
-input::placeholder{color:#aaa}
-.send{background:white;color:black;border:0;border-radius:50%;width:37px;height:37px;font-size:19px;cursor:pointer}
-.send:disabled{opacity:.4}
-.hint{text-align:center;font-size:11px;color:#999;margin-top:10px}
-.mobile{display:none}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lopermax AI</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #1e293b;
+      --panel-dark: #131c31;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --user-msg: #2563eb;
+    }
 
-/* Live Preview Split Panel */
-.preview-pane{width:46%;background:#181818;border-left:1px solid #383838;display:none;flex-direction:column;flex-shrink:0;z-index:30}
-.preview-pane.open{display:flex}
-.preview-bar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;background:#171717;gap:8px}
-.preview-tabs{display:flex;gap:6px}
-.tab-btn{background:#252525;border:1px solid #444;color:#ccc;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
-.tab-btn.active{background:#10a37f;border-color:#10a37f;color:#fff;font-weight:bold}
-#preview-frame{flex:1;width:100%;border:0;background:#fff}
-#preview-code{flex:1;margin:0;padding:16px;overflow:auto;background:#121212;color:#d4d4d4;font-family:monospace;font-size:13px;display:none;white-space:pre-wrap}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-@media(max-width:850px){
-.preview-pane{position:fixed;inset:0;width:100%}
-}
-@media(max-width:650px){
-.sidebar{display:none}
-.mobile{display:block;background:transparent;color:white;border:0;font-size:22px;cursor:pointer}
-}
-</style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .settings-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .settings-btn:hover { background: var(--border); }
+
+    #settings-panel {
+      display: none;
+      background: var(--panel-dark);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 22px;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    #settings-panel.open { display: flex; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .save-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .section.active {
+      display: flex;
+    }
+
+    /* SECTION 1: CHAT */
+    #chat-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .message {
+      max-width: 82%;
+      padding: 13px 17px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .user-message {
+      background: var(--user-msg);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-message {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-input-wrapper {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 14px 18px;
+    }
+
+    .chat-input-bar {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    #chat-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    #chat-input:focus { border-color: var(--accent); }
+
+    .primary-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.95rem;
+    }
+
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* SECTION 2: IMAGE STUDIO */
+    .studio-wrapper {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .studio-controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .studio-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #img-prompt {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 15px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    #img-prompt:focus { border-color: var(--accent); }
+
+    select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    #img-status {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    #gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .img-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .img-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+      background: #070b14;
+    }
+
+    .img-card-body {
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .img-card-prompt {
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .dl-btn {
+      display: inline-block;
+      text-align: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #60a5fa;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .dl-btn:hover { background: var(--border); }
+  </style>
 </head>
 <body>
+  <header>
+    <div class="brand">Lopermax AI</div>
 
-<aside class="sidebar">
-<button class="new" id="new">＋ New chat</button>
-<div class="brand">✦ Lopermax AI</div>
-<div class="side-bottom">Powered by Lopermax AI</div>
-</aside>
+    <div class="nav-tabs">
+      <button id="tab-chat" class="tab-btn active" onclick="switchSection('chat')">AI Chat</button>
+      <button id="tab-image" class="tab-btn" onclick="switchSection('image')">Image Studio</button>
+    </div>
 
-<main class="main">
-<header>
-<button class="mobile" id="mobileNew">☰</button>
-<span>Lopermax AI</span>
-<button class="tab-btn" id="togglePreview" style="margin-left:auto">👁️ Preview Box</button>
-</header>
+    <button class="settings-btn" onclick="toggleSettings()">API Keys</button>
+  </header>
 
-<div id="box">
-<div class="welcome" id="welcome">
-<h1>What can I help with?</h1>
-<p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p>
-</div>
-</div>
+  <div id="settings-panel">
+    <div class="field">
+      <label for="gemini-key">Gemini API Key (AI Chat)</label>
+      <input type="password" id="gemini-key" placeholder="AIzaSy..." />
+    </div>
+    <div class="field">
+      <label for="pollinations-key">Pollinations Key (Optional for Image Studio)</label>
+      <input type="password" id="pollinations-key" placeholder="pk_..." />
+    </div>
+    <button class="save-btn" onclick="saveKeys()">Save Keys</button>
+  </div>
 
-<div class="bottom">
-<form class="wrap" id="form">
-<input id="input" placeholder="Message Lopermax..." autocomplete="off" required>
-<button class="send" id="send" type="submit">↑</button>
-</form>
-<div class="hint">Lopermax AI can make mistakes. Check important information.</div>
-</div>
-</main>
+  <!-- SECTION 1: AI CHAT -->
+  <section id="section-chat" class="section active">
+    <div id="chat-container">
+      <div class="message ai-message">Welcome to <strong>Lopermax AI</strong>! Ask me anything here, or switch to <strong>Image Studio</strong> at the top to generate images.</div>
+    </div>
 
-<aside class="preview-pane" id="previewPane">
-<div class="preview-bar">
-<div class="preview-tabs">
-<button class="tab-btn active" id="tabView">👁️ Live Preview</button>
-<button class="tab-btn" id="tabCode">&lt;/&gt; Code</button>
-</div>
-<div class="preview-tabs">
-<button class="tab-btn" id="copyPreview">▢ Copy</button>
-<button class="tab-btn" id="closePreview">✕</button>
-</div>
-</div>
-<iframe id="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
-<pre id="preview-code"></pre>
-</aside>
-<script>
-const box=document.getElementById("box");
-const form=document.getElementById("form");
-const input=document.getElementById("input");
-const send=document.getElementById("send");
-const previewPane=document.getElementById("previewPane");
-const previewFrame=document.getElementById("preview-frame");
-const previewCode=document.getElementById("preview-code");
-const tabView=document.getElementById("tabView");
-const tabCode=document.getElementById("tabCode");
+    <div class="chat-input-wrapper">
+      <div class="chat-input-bar">
+        <input type="text" id="chat-input" placeholder="Message Lopermax AI..." onkeydown="if(event.key==='Enter') sendChat()" />
+        <button id="chat-send-btn" class="primary-btn" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </section>
 
-let history=[];
-let busy=false;
-let currentCode="<!DOCTYPE html><html><body style='font-family:sans-serif;padding:24px'><h2>Lopermax Live Preview</h2><p>Ask Lopermax to build any HTML/JS app or game and it will run right here!</p></body></html>";
+  <!-- SECTION 2: IMAGE STUDIO -->
+  <section id="section-image" class="section">
+    <div class="studio-wrapper">
+      <div class="studio-controls">
+        <div class="studio-row">
+          <input type="text" id="img-prompt" placeholder="Describe the image you want to create..." onkeydown="if(event.key==='Enter') generateStudioImage()" />
+          <button id="img-gen-btn" class="primary-btn" onclick="generateStudioImage()">Generate</button>
+        </div>
+        <div class="studio-row">
+          <select id="img-ratio" title="Aspect Ratio">
+            <option value="768x768">Square (1:1)</option>
+            <option value="1024x576">Landscape (16:9)</option>
+            <option value="576x1024">Portrait (9:16)</option>
+          </select>
+          <select id="img-model" title="Model">
+            <option value="flux">Model: Flux</option>
+            <option value="turbo">Model: Turbo</option>
+          </select>
+        </div>
+        <div id="img-status">Enter a prompt above and click Generate.</div>
+      </div>
 
-function openPreview(code){
-if(code)currentCode=code;
-previewFrame.srcdoc=currentCode;
-previewCode.textContent=currentCode;
-previewPane.classList.add("open");
-}
+      <div id="gallery-grid"></div>
+    </div>
+  </section>
 
-document.getElementById("togglePreview").onclick=()=>{
-if(previewPane.classList.contains("open"))previewPane.classList.remove("open");
-else openPreview();
-};
-document.getElementById("closePreview").onclick=()=>previewPane.classList.remove("open");
+  <script>
+    const DEFAULT_GEMINI_KEY = "";
+    const DEFAULT_POLLINATIONS_KEY = "";
 
-tabView.onclick=()=>{
-tabView.classList.add("active");
-tabCode.classList.remove("active");
-previewFrame.style.display="block";
-previewCode.style.display="none";
-};
-tabCode.onclick=()=>{
-tabCode.classList.add("active");
-tabView.classList.remove("active");
-previewFrame.style.display="none";
-previewCode.style.display="block";
-};
-document.getElementById("copyPreview").onclick=function(){
-navigator.clipboard?.writeText(currentCode);
-this.textContent="✓ Copied";
-setTimeout(()=>this.textContent="▢ Copy",1500);
-};
+    window.addEventListener("DOMContentLoaded", function () {
+      document.getElementById("gemini-key").value =
+        localStorage.getItem("lopermax_gemini_key") || DEFAULT_GEMINI_KEY;
+      document.getElementById("pollinations-key").value =
+        localStorage.getItem("lopermax_pollinations_key") || DEFAULT_POLLINATIONS_KEY;
+    });
 
-function welcome(){
-box.innerHTML=`<div class="welcome" id="welcome">
-<h1>What can I help with?</h1>
-<p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p>
-</div>`;
-}
+    function switchSection(sectionName) {
+      document.getElementById("tab-chat").classList.toggle("active", sectionName === "chat");
+      document.getElementById("tab-image").classList.toggle("active", sectionName === "image");
 
-function renderBotContent(container,text){
-const regex=/```([a-zA-Z]*)\n([\s\(\S\)]*?)```/g;
-let lastIndex=0;
-let match;
-let foundRunnable=null;
+      document.getElementById("section-chat").classList.toggle("active", sectionName === "chat");
+      document.getElementById("section-image").classList.toggle("active", sectionName === "image");
+    }
 
-while((match=regex.exec(text))!==null){
-if(match.index>lastIndex){
-const span=document.createElement("span");
-span.textContent=text.slice(lastIndex,match.index);
-container.appendChild(span);
-}
-const lang=(match[1]||"code").toLowerCase();
-const code=match[2].trim();
+    function toggleSettings() {
+      document.getElementById("settings-panel").classList.toggle("open");
+    }
 
-const card=document.createElement("div");
-card.className="code-card";
+    function saveKeys() {
+      const gKey = document.getElementById("gemini-key").value.trim();
+      const pKey = document.getElementById("pollinations-key").value.trim();
+      localStorage.setItem("lopermax_gemini_key", gKey);
+      localStorage.setItem("lopermax_pollinations_key", pKey);
+      toggleSettings();
+      appendChatMessage("API keys saved locally in your browser.", "ai");
+    }
 
-const head=document.createElement("div");
-head.className="code-head";
-head.innerHTML=`<span>${lang.toUpperCase()}</span>`;
+    /* --- SECTION 1: GEMINI CHAT --- */
+    function appendChatMessage(htmlContent, sender) {
+      const chat = document.getElementById("chat-container");
+      const div = document.createElement("div");
+      div.className = "message " + sender + "-message";
+      div.innerHTML = htmlContent;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
 
-const btnGroup=document.createElement("div");
-btnGroup.className="actions";
+    async function sendChat() {
+      const input = document.getElementById("chat-input");
+      const btn = document.getElementById("chat-send-btn");
+      const text = input.value.trim();
+      if (!text) return;
 
-const copyBtn=document.createElement("button");
-copyBtn.className="copy";
-copyBtn.textContent="▢ Copy";
-copyBtn.onclick=()=>{
-navigator.clipboard?.writeText(code);
-copyBtn.textContent="✓ Copied";
-setTimeout(()=>copyBtn.textContent="▢ Copy",1500);
-};
-btnGroup.appendChild(copyBtn);
+      const gKey = localStorage.getItem("lopermax_gemini_key") || DEFAULT_GEMINI_KEY;
+      if (!gKey) {
+        appendChatMessage("Click <strong>API Keys</strong> at the top right and paste your Gemini API key first.", "ai");
+        return;
+      }
 
-if(lang==="html"||lang==="htm"||code.includes("<html")||code.includes("<div")||code.includes("<canvas")){
-foundRunnable=code;
-const runBtn=document.createElement("button");
-runBtn.className="prev-open-btn";
-runBtn.textContent="▶ Run Preview";
-runBtn.onclick=()=>openPreview(code);
-btnGroup.appendChild(runBtn);
-}
+      input.value = "";
+      btn.disabled = true;
+      appendChatMessage(escapeHtml(text), "user");
+      const msgDiv = appendChatMessage("Thinking...", "ai");
 
-head.appendChild(btnGroup);
-const pre=document.createElement("pre");
-pre.className="code-body";
-pre.textContent=code;
+      try {
+        const endpoint =
+          "https://googleapis.com" +
+          encodeURIComponent(gKey);
 
-card.append(head,pre);
-container.appendChild(card);
-lastIndex=regex.lastIndex;
-}
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: text }] }]
+          })
+        });
 
-if(lastIndex<text.length){
-const span=document.createElement("span");
-span.textContent=text.slice(lastIndex);
-container.appendChild(span);
-}
-if(foundRunnable)openPreview(foundRunnable);
-}
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error && data.error.message ? data.error.message : "Gemini API error");
+        }
 
-function addMessage(type,text){
-document.getElementById("welcome")?.remove();
-const msg=document.createElement("div");
-msg.className="message "+type;
+        let reply = "No response received.";
+        if (
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts &&
+          data.candidates[0].content.parts[0]
+        ) {
+          reply = data.candidates[0].content.parts[0].text;
+        }
 
-const name=document.createElement("div");
-name.className="name";
-name.textContent=type==="user"?"You":"✦ Lopermax";
+        msgDiv.innerHTML = formatBasicMarkdown(reply);
+      } catch (err) {
+        msgDiv.innerHTML = '<span style="color:#f87171;">Error: ' + escapeHtml(err.message) + "</span>";
+      }
 
-const bubble=document.createElement("div");
-bubble.className="bubble";
+      btn.disabled = false;
+      input.focus();
+      const chat = document.getElementById("chat-container");
+      chat.scrollTop = chat.scrollHeight;
+    }
 
-msg.append(name,bubble);
+    /* --- SECTION 2: IMAGE STUDIO --- */
+    async function generateStudioImage() {
+      const promptInput = document.getElementById("img-prompt");
+      const genBtn = document.getElementById("img-gen-btn");
+      const status = document.getElementById("img-status");
+      const prompt = promptInput.value.trim();
+      if (!prompt) return;
 
-if(type==="user"){
-bubble.textContent=text;
-}else{
-renderBotContent(bubble,text);
-const copy=document.createElement("button");
-copy.className="copy";
-copy.textContent="▢ Copy Reply";
-copy.onclick=()=>{
-navigator.clipboard?.writeText(text);
-copy.textContent="✓ Copied";
-};
-msg.appendChild(copy);
-}
-box.appendChild(msg);
-box.scrollTop=box.scrollHeight;
-}
+      const dimensions = document.getElementById("img-ratio").value.split("x");
+      const width = dimensions[0];
+      const height = dimensions[1];
+      const model = document.getElementById("img-model").value;
+      const pKey = localStorage.getItem("lopermax_pollinations_key") || DEFAULT_POLLINATIONS_KEY;
 
-async function sendMessage(){
-const text=input.value.trim();
-if(!text||busy)return;
+      genBtn.disabled = true;
+      status.textContent = 'Generating "' + prompt + '"...';
 
-input.value="";
-busy=true;
-send.disabled=true;
-addMessage("user",text);
+      try {
+        const seed = Math.floor(Math.random() * 1000000);
+        const url =
+          "https://pollinations.ai" +
+          encodeURIComponent(prompt) +
+          "?width=" + width +
+          "&height=" + height +
+          "&model=" + model +
+          "&seed=" + seed +
+          "&nologo=true";
 
-const thinking=document.createElement("div");
-thinking.className="message bot";
-thinking.textContent="✦ Lopermax is thinking...";
-box.append(thinking);
-box.scrollTop=box.scrollHeight;
+        const headers = {};
+        if (pKey) {
+          headers["Authorization"] = "Bearer " + pKey;
+        }
 
-try{
-const res=await fetch("/.netlify/functions/chat",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({history,message:text})
-});
-if(!res.ok)throw new Error("Network error");
+        const response = await fetch(url, { headers: headers });
+        if (!response.ok) {
+          throw new Error("Server returned " + response.status);
+        }
 
-const data=await res.json();
-if(typeof data.reply!=="string")throw new Error("Invalid reply");
+        const blob = await response.blob();
+        const imgUrl = URL.createObjectURL(blob);
 
-thinking.remove();
-addMessage("bot",data.reply);
+        addImageToGallery(imgUrl, prompt);
+        status.textContent = "Image generated!";
+        promptInput.value = "";
+      } catch (err) {
+        status.textContent = "Generation failed: " + err.message;
+      }
 
-history.push(
-{role:"user",parts:[{text}]},
-{role:"model",parts:[{text:data.reply}]}
-);
-}catch(error){
-thinking.remove();
-addMessage("bot","I couldn't connect to Lopermax. Please try again.");
-console.error(error);
-}finally{
-busy=false;
-send.disabled=false;
-input.focus();
-}
-}
+      genBtn.disabled = false;
+      promptInput.focus();
+    }
 
-form.addEventListener("submit",e=>{
-e.preventDefault();
-sendMessage();
-});
+    function addImageToGallery(imgUrl, prompt) {
+      const grid = document.getElementById("gallery-grid");
+      const card = document.createElement("div");
+      card.className = "img-card";
+      card.innerHTML =
+        '<img src="' + imgUrl + '" alt="' + escapeHtml(prompt) + '" />' +
+        '<div class="img-card-body">' +
+          '<div class="img-card-prompt" title="' + escapeHtml(prompt) + '">' + escapeHtml(prompt) + "</div>" +
+          '<a class="dl-btn" href="' + imgUrl + '" download="lopermax-' + Date.now() + '.png">Download PNG</a>' +
+        "</div>";
+      grid.prepend(card);
+    }
 
-function newChat(){
-if(busy)return;
-history=[];
-previewPane.classList.remove("open");
-welcome();
-input.focus();
-}
+    /* --- HELPERS --- */
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-document.getElementById("new").onclick=newChat;
-document.getElementById("mobileNew").onclick=newChat;
-</script>
+    function formatBasicMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+      return safe;
+    }
+  </script>
 </body>
 </html>
