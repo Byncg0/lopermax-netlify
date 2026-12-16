@@ -1,8 +1,4 @@
-{
-  "name": "lopermax-netlify",
-  "version": "1.0.0",
-  "type": "module",
-  "dependencies": {
-    "@google/genai": "^1.0.0"
-  }
+"dependencies": {
+  "@google/genai": "latest",
+  "vite": "^6.0.0"
 }
