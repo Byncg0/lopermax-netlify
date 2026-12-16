@@ -107,6 +107,7 @@ body {
   padding: 0 22px;
   border-bottom: 1px solid #303030;
   gap: 12px;
+  flex-shrink: 0;
 }
 
 .topbar h3 {
@@ -302,6 +303,7 @@ textarea::placeholder {
 </head>
 
 <body>
+
 <div class="app">
 
   <aside class="sidebar" id="sidebar">
@@ -327,7 +329,9 @@ textarea::placeholder {
     <section class="chat" id="chat"></section>
 
     <div class="input-wrap">
+
       <form class="input-box" id="form">
+
         <textarea
           id="prompt"
           rows="1"
@@ -336,33 +340,59 @@ textarea::placeholder {
         ></textarea>
 
         <button class="send" id="send" type="submit">↑</button>
+
       </form>
 
       <p class="note">
         Nova AI can make mistakes. Verify important information.
       </p>
+
     </div>
 
   </main>
 </div>
 
 <script>
+
+/* ELEMENTS */
+
 const chat = document.getElementById("chat");
 const form = document.getElementById("form");
 const promptInput = document.getElementById("prompt");
 const historyBox = document.getElementById("history");
 const send = document.getElementById("send");
 
-let chats = JSON.parse(
-  localStorage.getItem("nova_chats") || "[]"
-);
+/* CHAT STORAGE */
+
+let chats = [];
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("nova_chats") || "[]"
+  );
+
+  chats = Array.isArray(saved) ? saved : [];
+} catch {
+  chats = [];
+}
 
 let currentId = null;
 let busy = false;
 
+/* SAVE */
+
 function save() {
-  localStorage.setItem("nova_chats", JSON.stringify(chats));
+  try {
+    localStorage.setItem(
+      "nova_chats",
+      JSON.stringify(chats)
+    );
+  } catch (error) {
+    console.error("Could not save chats:", error);
+  }
 }
+
+/* NEW CHAT */
 
 function newChat() {
   currentId = crypto.randomUUID();
@@ -378,75 +408,109 @@ function newChat() {
   renderChat();
 }
 
+/* CURRENT CHAT */
+
 function getCurrent() {
   return chats.find(c => c.id === currentId);
 }
+
+/* HISTORY */
 
 function renderHistory() {
   historyBox.innerHTML = "";
 
   chats.forEach(c => {
+
     const item = document.createElement("div");
 
     item.className =
-      "history-item" + (c.id === currentId ? " active" : "");
+      "history-item" +
+      (c.id === currentId ? " active" : "");
 
     item.textContent = c.title;
 
     item.onclick = () => {
+
       if (busy) return;
+
       currentId = c.id;
+
       renderHistory();
       renderChat();
-      document.getElementById("sidebar").classList.remove("open");
+
+      document
+        .getElementById("sidebar")
+        .classList.remove("open");
     };
 
     historyBox.appendChild(item);
+
   });
 }
 
-// Safe basic Markdown renderer
+/* SAFE MARKDOWN */
+
 function markdown(text) {
-  const escaped = text.replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[c]);
+
+  const escaped = String(text).replace(
+    /[&<>"']/g,
+    c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]
+  );
 
   return escaped
-    .replace(/```([\w-]*)\n?([\s\S]*?)```/g,
+    .replace(
+      /```([\w-]*)\n?([\s\S]*?)```/g,
       (_, lang, code) =>
-        `<pre><code>${code.trim()}</code></pre>`)
+        `<pre><code>${code.trim()}</code></pre>`
+    )
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
 }
 
+/* ADD MESSAGE */
+
 function addMessage(message) {
+
   const div = document.createElement("div");
+
   div.className = "message " + message.role;
 
   const avatar = document.createElement("div");
+
   avatar.className = "avatar";
+
   avatar.textContent =
     message.role === "user" ? "U" : "✦";
 
   const content = document.createElement("div");
+
   content.className = "content";
+
   content.innerHTML = markdown(message.content);
 
   div.append(avatar, content);
+
   chat.appendChild(div);
 }
 
+/* RENDER CHAT */
+
 function renderChat() {
+
   chat.innerHTML = "";
 
   const current = getCurrent();
+
   if (!current) return;
 
   if (!current.messages.length) {
+
     chat.innerHTML = `
       <div class="welcome">
         <div class="logo">✦</div>
@@ -454,24 +518,33 @@ function renderChat() {
         <p>Ask anything. Let's explore ideas together.</p>
       </div>
     `;
+
     return;
   }
 
   current.messages.forEach(addMessage);
+
   chat.scrollTop = chat.scrollHeight;
 }
 
+/* SEND MESSAGE */
+
 async function sendMessage(text) {
+
   if (busy || !text.trim()) return;
 
   if (!currentId) newChat();
 
   const current = getCurrent();
 
-  current.messages.push({
+  if (!current) return;
+
+  const userMessage = {
     role: "user",
     content: text
-  });
+  };
+
+  current.messages.push(userMessage);
 
   if (current.messages.length === 1) {
     current.title = text.slice(0, 35);
@@ -492,6 +565,25 @@ async function sendMessage(text) {
   addMessage(loading);
 
   try {
+
+    /* CONVERT HISTORY TO ORIGINAL API FORMAT */
+
+    const history = current.messages
+      .slice(0, -1)
+      .map(message => ({
+        role:
+          message.role === "assistant"
+            ? "model"
+            : "user",
+        parts: [
+          {
+            text: message.content
+          }
+        ]
+      }));
+
+    /* SEND TO NETLIFY FUNCTION */
+
     const response = await fetch(
       "/.netlify/functions/chat",
       {
@@ -500,85 +592,149 @@ async function sendMessage(text) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          messages: current.messages
+          history: history,
+          message: text
         })
       }
     );
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error("Invalid server response");
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || "Request failed");
+      throw new Error(
+        data.error || "Request failed"
+      );
+    }
+
+    if (!data.reply) {
+      throw new Error(
+        "The AI returned an empty response."
+      );
     }
 
     loading.content = data.reply;
 
-  } catch (error) {
-    loading.content = "⚠️ " + error.message;
-  }
-
-  const last = current.messages[current.messages.length - 1];
-
-  if (loading.content.startsWith("⚠️")) {
-    // Remove the failed user message so it can be retried.
-    current.messages.pop();
-  } else {
     current.messages.push(loading);
+
+  } catch (error) {
+
+    console.error(error);
+
+    loading.content =
+      "⚠️ " + error.message;
+
+    // Remove only the failed user message.
+    current.messages.pop();
+
   }
 
   save();
+
   renderChat();
   renderHistory();
 
   busy = false;
   send.disabled = false;
+
   promptInput.focus();
 }
 
+/* FORM SUBMIT */
+
 form.addEventListener("submit", async e => {
+
   e.preventDefault();
 
   const text = promptInput.value.trim();
+
   if (!text || busy) return;
 
   promptInput.value = "";
+
   promptInput.style.height = "auto";
 
   await sendMessage(text);
+
 });
+
+/* TEXTAREA RESIZE */
 
 promptInput.addEventListener("input", () => {
+
   promptInput.style.height = "auto";
+
   promptInput.style.height =
     Math.min(promptInput.scrollHeight, 150) + "px";
+
 });
+
+/* ENTER TO SEND */
 
 promptInput.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
+
+  if (
+    e.key === "Enter" &&
+    !e.shiftKey
+  ) {
+
     e.preventDefault();
+
     form.requestSubmit();
+
   }
+
 });
 
-document.getElementById("newChat").onclick = () => {
-  if (busy) return;
-  newChat();
-  document.getElementById("sidebar").classList.remove("open");
-};
+/* NEW CHAT BUTTON */
 
-document.getElementById("menu").onclick = () => {
-  document.getElementById("sidebar").classList.toggle("open");
-};
+document
+  .getElementById("newChat")
+  .onclick = () => {
 
-// Restore previous chat
+    if (busy) return;
+
+    newChat();
+
+    document
+      .getElementById("sidebar")
+      .classList.remove("open");
+
+  };
+
+/* MOBILE MENU */
+
+document
+  .getElementById("menu")
+  .onclick = () => {
+
+    document
+      .getElementById("sidebar")
+      .classList.toggle("open");
+
+  };
+
+/* RESTORE PREVIOUS CHAT */
+
 if (chats.length) {
+
   currentId = chats[0].id;
+
 } else {
+
   newChat();
+
 }
 
 renderHistory();
 renderChat();
+
 </script>
+
 </body>
 </html>
