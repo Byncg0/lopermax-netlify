@@ -1,299 +1,584 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lopermax AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova AI</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#212121;color:#ececec;font-family:Arial,sans-serif;height:100dvh;display:flex;overflow:hidden}
-.sidebar{width:260px;background:#171717;padding:15px;display:flex;flex-direction:column;flex-shrink:0}
-.new{background:#252525;border:1px solid #444;color:white;padding:13px;border-radius:9px;text-align:left;cursor:pointer;font-size:14px}
-.brand{font-size:19px;font-weight:bold;margin:22px 5px}
-.side-bottom{margin-top:auto;color:#aaa;font-size:12px;padding:12px}
-.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
-header{height:60px;padding:0 22px;display:flex;align-items:center;border-bottom:1px solid #333;font-weight:bold;gap:12px}
-#box{flex:1;overflow-y:auto;padding:25px 18px 160px}
-.welcome{text-align:center;margin:18vh auto 0}
-.welcome h1{font-size:28px;font-weight:500}
-.welcome p{color:#999;font-size:14px}
-.message{max-width:760px;margin:25px auto;display:flex;flex-direction:column;gap:9px}
-.user{align-items:flex-end}
-.bot{align-items:flex-start}
-.bubble{padding:12px 17px;border-radius:18px;line-height:1.65;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
-.user .bubble{background:#303030;border-radius:18px}
-.bot .bubble{background:transparent;padding-left:0;width:100%}
-.name{font-size:11px;color:#999}
-.actions{display:flex;gap:8px;align-items:center}
-.copy,.prev-open-btn{background:#2a2a2a;border:1px solid #444;color:#ddd;cursor:pointer;padding:5px 10px;border-radius:6px;font-size:12px}
-.prev-open-btn{background:#10a37f;border-color:#10a37f;color:#fff;font-weight:bold}
-.code-card{background:#141414;border:1px solid #383838;border-radius:10px;margin:10px 0;overflow:hidden}
-.code-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1d1d1d;border-bottom:1px solid #333;font-size:12px;color:#aaa}
-.code-body{padding:12px;overflow-x:auto;font-family:monospace;font-size:13px;color:#e6e6e6;margin:0}
-.bottom{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 14px;background:linear-gradient(transparent,#212121 22%)}
-.wrap{max-width:760px;margin:auto;background:#303030;border:1px solid #444;border-radius:25px;padding:9px 12px;display:flex;align-items:flex-end;gap:10px}
-input{background:transparent;border:0;outline:0;color:white;font-size:15px;flex:1;padding:10px;min-width:0}
-input::placeholder{color:#aaa}
-.send{background:white;color:black;border:0;border-radius:50%;width:37px;height:37px;font-size:19px;cursor:pointer}
-.send:disabled{opacity:.4}
-.hint{text-align:center;font-size:11px;color:#999;margin-top:10px}
-.mobile{display:none}
-.preview-pane{width:46%;background:#181818;border-left:1px solid #383838;display:none;flex-direction:column;flex-shrink:0;z-index:30}
-.preview-pane.open{display:flex}
-.preview-bar{height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;background:#171717;gap:8px}
-.preview-tabs{display:flex;gap:6px}
-.tab-btn{background:#252525;border:1px solid #444;color:#ccc;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
-.tab-btn.active{background:#10a37f;border-color:#10a37f;color:#fff;font-weight:bold}
-#preview-frame{flex:1;width:100%;border:0;background:#fff}
-#preview-code{flex:1;margin:0;padding:16px;overflow:auto;background:#121212;color:#d4d4d4;font-family:monospace;font-size:13px;display:none;white-space:pre-wrap}
-@media(max-width:850px){.preview-pane{position:fixed;inset:0;width:100%}}
-@media(max-width:650px){.sidebar{display:none}.mobile{display:block;background:transparent;color:white;border:0;font-size:22px;cursor:pointer}}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Inter, system-ui, Arial, sans-serif;
+  background: #212121;
+  color: #ececec;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 265px;
+  background: #171717;
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 22px;
+  font-weight: 750;
+  padding: 10px;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+.new-chat {
+  background: #292929;
+  color: white;
+  border: 1px solid #404040;
+  padding: 13px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.history-title {
+  color: #999;
+  font-size: 12px;
+  padding: 8px;
+}
+
+.history {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.history-item {
+  padding: 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 3px;
+}
+
+.history-item:hover,
+.history-item.active {
+  background: #303030;
+}
+
+.profile {
+  border-top: 1px solid #333;
+  padding: 16px 8px 5px;
+  font-size: 13px;
+}
+
+/* MAIN */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.topbar {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  padding: 0 22px;
+  border-bottom: 1px solid #303030;
+  gap: 12px;
+}
+
+.topbar h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.menu {
+  display: none;
+  border: none;
+  color: white;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px 18px 160px;
+}
+
+.welcome {
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 16px;
+}
+
+.logo {
+  font-size: 43px;
+}
+
+.welcome h1 {
+  font-size: clamp(25px, 4vw, 35px);
+}
+
+.welcome p {
+  color: #999;
+  font-size: 14px;
+}
+
+/* MESSAGES */
+
+.message {
+  max-width: 760px;
+  margin: 0 auto 25px;
+  display: flex;
+  gap: 14px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #333;
+  font-size: 14px;
+}
+
+.user .avatar {
+  background: #2563eb;
+}
+
+.content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+  padding-top: 2px;
+  white-space: pre-wrap;
+}
+
+.content pre {
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 14px;
+  overflow-x: auto;
+  margin: 10px 0;
+  white-space: pre;
+}
+
+.content code {
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.content strong {
+  font-weight: 700;
+}
+
+/* INPUT */
+
+.input-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(transparent, #212121 25%);
+}
+
+.input-box {
+  max-width: 760px;
+  margin: auto;
+  background: #303030;
+  border: 1px solid #444;
+  border-radius: 18px;
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  gap: 10px;
+}
+
+textarea {
+  background: transparent;
+  color: white;
+  border: none;
+  outline: none;
+  resize: none;
+  flex: 1;
+  min-width: 0;
+  max-height: 150px;
+  padding: 9px;
+  font: inherit;
+  font-size: 15px;
+}
+
+textarea::placeholder {
+  color: #999;
+}
+
+.send {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: white;
+  color: #111;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.send:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.note {
+  text-align: center;
+  font-size: 11px;
+  color: #777;
+  margin-top: 12px;
+}
+
+/* MOBILE */
+
+@media(max-width: 650px) {
+  .sidebar {
+    position: fixed;
+    z-index: 10;
+    left: -270px;
+    top: 0;
+    bottom: 0;
+    transition: .25s;
+  }
+
+  .sidebar.open {
+    left: 0;
+  }
+
+  .menu {
+    display: block;
+  }
+
+  .chat {
+    padding: 22px 13px 150px;
+  }
+
+  .input-wrap {
+    padding: 12px;
+  }
+}
 </style>
 </head>
+
 <body>
+<div class="app">
 
-<aside class="sidebar">
-<button class="new" id="new">＋ New chat</button>
-<div class="brand">✦ Lopermax AI</div>
-<div class="side-bottom">Powered by Lopermax AI</div>
-</aside>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">✦ Nova AI</div>
 
-<main class="main">
-<header>
-<button class="mobile" id="mobileNew">☰</button>
-<span>Lopermax AI</span>
-<button class="tab-btn" id="togglePreview" style="margin-left:auto">👁️ Preview Box</button>
-</header>
+    <button class="new-chat" id="newChat">
+      ＋ New chat
+    </button>
 
-<div id="box">
-<div class="welcome" id="welcome">
-<h1>What can I help with?</h1>
-<p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p>
-</div>
+    <div class="history-title">YOUR CHATS</div>
+    <div class="history" id="history"></div>
+
+    <div class="profile">✦ Gemini AI Assistant</div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <button class="menu" id="menu">☰</button>
+      <h3>Nova AI</h3>
+    </header>
+
+    <section class="chat" id="chat"></section>
+
+    <div class="input-wrap">
+      <form class="input-box" id="form">
+        <textarea
+          id="prompt"
+          rows="1"
+          placeholder="Message Nova AI..."
+          required
+        ></textarea>
+
+        <button class="send" id="send" type="submit">↑</button>
+      </form>
+
+      <p class="note">
+        Nova AI can make mistakes. Verify important information.
+      </p>
+    </div>
+
+  </main>
 </div>
 
-<div class="bottom">
-<form class="wrap" id="form">
-<input id="input" placeholder="Message Lopermax..." autocomplete="off" required>
-<button class="send" id="send" type="submit">↑</button>
-</form>
-<div class="hint">Lopermax AI can make mistakes. Check important information.</div>
-</div>
-</main>
-
-<aside class="preview-pane" id="previewPane">
-<div class="preview-bar">
-<div class="preview-tabs">
-<button class="tab-btn active" id="tabView">👁️ Live Preview</button>
-<button class="tab-btn" id="tabCode">&lt;/&gt; Code</button>
-</div>
-<div class="preview-tabs">
-<button class="tab-btn" id="copyPreview">▢ Copy</button>
-<button class="tab-btn" id="closePreview">✕</button>
-</div>
-</div>
-<iframe id="preview-frame" sandbox="allow-scripts allow-modals"></iframe>
-<pre id="preview-code"></pre>
-</aside>
 <script>
-const box=document.getElementById("box");
-const form=document.getElementById("form");
-const input=document.getElementById("input");
-const send=document.getElementById("send");
-const previewPane=document.getElementById("previewPane");
-const previewFrame=document.getElementById("preview-frame");
-const previewCode=document.getElementById("preview-code");
-const tabView=document.getElementById("tabView");
-const tabCode=document.getElementById("tabCode");
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const promptInput = document.getElementById("prompt");
+const historyBox = document.getElementById("history");
+const send = document.getElementById("send");
 
-let history=[];
-let busy=false;
-let currentCode="<!DOCTYPE html><html><body style='font-family:sans-serif;padding:24px'><h2>Lopermax Live Preview</h2><p>Ask Lopermax to build any HTML/JS app or game and it will run right here!</p></body></html>";
-
-function openPreview(code){
-if(code)currentCode=code;
-previewFrame.srcdoc=currentCode;
-previewCode.textContent=currentCode;
-previewPane.classList.add("open");
-}
-
-document.getElementById("togglePreview").onclick=()=>{
-if(previewPane.classList.contains("open"))previewPane.classList.remove("open");
-else openPreview();
-};
-document.getElementById("closePreview").onclick=()=>previewPane.classList.remove("open");
-
-tabView.onclick=()=>{
-tabView.classList.add("active");
-tabCode.classList.remove("active");
-previewFrame.style.display="block";
-previewCode.style.display="none";
-};
-tabCode.onclick=()=>{
-tabCode.classList.add("active");
-tabView.classList.remove("active");
-previewFrame.style.display="none";
-previewCode.style.display="block";
-};
-document.getElementById("copyPreview").onclick=function(){
-navigator.clipboard?.writeText(currentCode);
-this.textContent="✓ Copied";
-setTimeout(()=>this.textContent="▢ Copy",1500);
-};
-
-function welcome(){
-box.innerHTML='<div class="welcome" id="welcome"><h1>What can I help with?</h1><p>Ask Lopermax to build an HTML game, UI, or app to see it live.</p></div>';
-}
-
-function renderBotContent(container,text){
-const fence=String.fromCharCode(96,96,96);
-const parts=text.split(fence);
-let foundRunnable=null;
-
-parts.forEach((part,idx)=>{
-if(idx%2===0){
-if(part){
-const span=document.createElement("span");
-span.textContent=part;
-container.appendChild(span);
-}
-return;
-}
-
-const firstNewline=part.indexOf("\n");
-const lang=(firstNewline>-1?part.slice(0,firstNewline):"code").trim().toLowerCase()||"code";
-const code=(firstNewline>-1?part.slice(firstNewline+1):part).trim();
-
-const card=document.createElement("div");
-card.className="code-card";
-
-const head=document.createElement("div");
-head.className="code-head";
-const label=document.createElement("span");
-label.textContent=lang.toUpperCase();
-head.appendChild(label);
-
-const btnGroup=document.createElement("div");
-btnGroup.className="actions";
-
-const copyBtn=document.createElement("button");
-copyBtn.className="copy";
-copyBtn.textContent="▢ Copy";
-copyBtn.onclick=()=>{
-navigator.clipboard?.writeText(code);
-copyBtn.textContent="✓ Copied";
-setTimeout(()=>copyBtn.textContent="▢ Copy",1500);
-};
-btnGroup.appendChild(copyBtn);
-
-if(lang==="html"||lang==="htm"||code.includes("<html")||code.includes("<div")||code.includes("<canvas")){
-foundRunnable=code;
-const runBtn=document.createElement("button");
-runBtn.className="prev-open-btn";
-runBtn.textContent="▶ Run Preview";
-runBtn.onclick=()=>openPreview(code);
-btnGroup.appendChild(runBtn);
-}
-
-head.appendChild(btnGroup);
-const pre=document.createElement("pre");
-pre.className="code-body";
-pre.textContent=code;
-
-card.append(head,pre);
-container.appendChild(card);
-});
-
-if(foundRunnable)openPreview(foundRunnable);
-}
-
-function addMessage(type,text){
-document.getElementById("welcome")?.remove();
-const msg=document.createElement("div");
-msg.className="message "+type;
-
-const name=document.createElement("div");
-name.className="name";
-name.textContent=type==="user"?"You":"✦ Lopermax";
-
-const bubble=document.createElement("div");
-bubble.className="bubble";
-
-msg.append(name,bubble);
-
-if(type==="user"){
-bubble.textContent=text;
-}else{
-renderBotContent(bubble,text);
-const copy=document.createElement("button");
-copy.className="copy";
-copy.textContent="▢ Copy Reply";
-copy.onclick=()=>{
-navigator.clipboard?.writeText(text);
-copy.textContent="✓ Copied";
-};
-msg.appendChild(copy);
-}
-box.append(msg);
-box.scrollTop=box.scrollHeight;
-}
-
-async function sendMessage(){
-const text=input.value.trim();
-if(!text||busy)return;
-
-input.value="";
-busy=true;
-send.disabled=true;
-addMessage("user",text);
-
-const thinking=document.createElement("div");
-thinking.className="message bot";
-thinking.textContent="✦ Lopermax is thinking...";
-box.append(thinking);
-box.scrollTop=box.scrollHeight;
-
-try{
-const res=await fetch("/.netlify/functions/chat",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({history,message:text})
-});
-const data=await res.json();
-if(!res.ok)throw new Error(data.reply||"Server error "+res.status);
-
-thinking.remove();
-addMessage("bot",data.reply);
-
-history.push(
-{role:"user",parts:[{text}]},
-{role:"model",parts:[{text:data.reply}]}
+let chats = JSON.parse(
+  localStorage.getItem("nova_chats") || "[]"
 );
-}catch(error){
-thinking.remove();
-addMessage("bot","Error: "+error.message);
-}finally{
-busy=false;
-send.disabled=false;
-input.focus();
-}
+
+let currentId = null;
+let busy = false;
+
+function save() {
+  localStorage.setItem("nova_chats", JSON.stringify(chats));
 }
 
-form.addEventListener("submit",e=>{
-e.preventDefault();
-sendMessage();
+function newChat() {
+  currentId = crypto.randomUUID();
+
+  chats.unshift({
+    id: currentId,
+    title: "New chat",
+    messages: []
+  });
+
+  save();
+  renderHistory();
+  renderChat();
+}
+
+function getCurrent() {
+  return chats.find(c => c.id === currentId);
+}
+
+function renderHistory() {
+  historyBox.innerHTML = "";
+
+  chats.forEach(c => {
+    const item = document.createElement("div");
+
+    item.className =
+      "history-item" + (c.id === currentId ? " active" : "");
+
+    item.textContent = c.title;
+
+    item.onclick = () => {
+      if (busy) return;
+      currentId = c.id;
+      renderHistory();
+      renderChat();
+      document.getElementById("sidebar").classList.remove("open");
+    };
+
+    historyBox.appendChild(item);
+  });
+}
+
+// Safe basic Markdown renderer
+function markdown(text) {
+  const escaped = text.replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+
+  return escaped
+    .replace(/```([\w-]*)\n?([\s\S]*?)```/g,
+      (_, lang, code) =>
+        `<pre><code>${code.trim()}</code></pre>`)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+}
+
+function addMessage(message) {
+  const div = document.createElement("div");
+  div.className = "message " + message.role;
+
+  const avatar = document.createElement("div");
+  avatar.className = "avatar";
+  avatar.textContent =
+    message.role === "user" ? "U" : "✦";
+
+  const content = document.createElement("div");
+  content.className = "content";
+  content.innerHTML = markdown(message.content);
+
+  div.append(avatar, content);
+  chat.appendChild(div);
+}
+
+function renderChat() {
+  chat.innerHTML = "";
+
+  const current = getCurrent();
+  if (!current) return;
+
+  if (!current.messages.length) {
+    chat.innerHTML = `
+      <div class="welcome">
+        <div class="logo">✦</div>
+        <h1>How can I help you?</h1>
+        <p>Ask anything. Let's explore ideas together.</p>
+      </div>
+    `;
+    return;
+  }
+
+  current.messages.forEach(addMessage);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage(text) {
+  if (busy || !text.trim()) return;
+
+  if (!currentId) newChat();
+
+  const current = getCurrent();
+
+  current.messages.push({
+    role: "user",
+    content: text
+  });
+
+  if (current.messages.length === 1) {
+    current.title = text.slice(0, 35);
+  }
+
+  save();
+  renderHistory();
+  renderChat();
+
+  busy = true;
+  send.disabled = true;
+
+  const loading = {
+    role: "assistant",
+    content: "Thinking..."
+  };
+
+  addMessage(loading);
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          messages: current.messages
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
+    }
+
+    loading.content = data.reply;
+
+  } catch (error) {
+    loading.content = "⚠️ " + error.message;
+  }
+
+  const last = current.messages[current.messages.length - 1];
+
+  if (loading.content.startsWith("⚠️")) {
+    // Remove the failed user message so it can be retried.
+    current.messages.pop();
+  } else {
+    current.messages.push(loading);
+  }
+
+  save();
+  renderChat();
+  renderHistory();
+
+  busy = false;
+  send.disabled = false;
+  promptInput.focus();
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const text = promptInput.value.trim();
+  if (!text || busy) return;
+
+  promptInput.value = "";
+  promptInput.style.height = "auto";
+
+  await sendMessage(text);
 });
 
-function newChat(){
-if(busy)return;
-history=[];
-previewPane.classList.remove("open");
-welcome();
-input.focus();
+promptInput.addEventListener("input", () => {
+  promptInput.style.height = "auto";
+  promptInput.style.height =
+    Math.min(promptInput.scrollHeight, 150) + "px";
+});
+
+promptInput.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
+});
+
+document.getElementById("newChat").onclick = () => {
+  if (busy) return;
+  newChat();
+  document.getElementById("sidebar").classList.remove("open");
+};
+
+document.getElementById("menu").onclick = () => {
+  document.getElementById("sidebar").classList.toggle("open");
+};
+
+// Restore previous chat
+if (chats.length) {
+  currentId = chats[0].id;
+} else {
+  newChat();
 }
 
-document.getElementById("new").onclick=newChat;
-document.getElementById("mobileNew").onclick=newChat;
+renderHistory();
+renderChat();
 </script>
 </body>
 </html>
